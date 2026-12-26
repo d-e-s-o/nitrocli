@@ -273,7 +273,6 @@ where
   F: FnMut(&mut Context<'_>, D, &str) -> Result<R, (D, anyhow::Error)>,
 {
   let mut data = data;
-  let mut retry = 3;
   let mut error_msg = None;
   loop {
     let pin = pinentry::inquire(ctx, pin_entry, pinentry::Mode::Query, error_msg)?;
@@ -283,9 +282,9 @@ where
         Ok(err) => match err {
           nitrokey::Error::CommandError(nitrokey::CommandError::WrongPassword) => {
             pinentry::clear(pin_entry).context("Failed to clear cached secret")?;
-            retry -= 1;
+            pin_entry.decrement_retry_count();
 
-            if retry > 0 {
+            if pin_entry.retry_count() > 0 {
               error_msg = Some("Wrong password, please reenter");
               data = new_data;
               continue;

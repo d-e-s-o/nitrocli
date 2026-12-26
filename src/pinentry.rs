@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::borrow;
+use std::cell;
 use std::env;
 use std::ffi;
 use std::fmt;
@@ -15,6 +16,8 @@ use anyhow::Context as _;
 use crate::args;
 use crate::tty;
 use crate::Context;
+
+const MAX_RETRY_COUNT: u8 = 3;
 
 type CowStr = borrow::Cow<'static, str>;
 
@@ -35,6 +38,7 @@ pub struct PinEntry {
   pin_type: args::PinType,
   model: nitrokey::Model,
   serial: nitrokey::SerialNumber,
+  retry_count: cell::Cell<u8>,
 }
 
 impl PinEntry {
@@ -46,16 +50,38 @@ impl PinEntry {
     let serial = device
       .get_serial_number()
       .context("Failed to retrieve serial number")?;
+    let retry_count = match pin_type {
+      args::PinType::Admin => device
+        .get_admin_retry_count()
+        .context("Failed to retrieve admin retry count")?,
+      args::PinType::User => device
+        .get_user_retry_count()
+        .context("Failed to retrieve user retry count")?,
+    };
 
-    Ok(Self {
+    let entry = Self {
       pin_type,
       model,
       serial,
-    })
+      retry_count: cell::Cell::new(retry_count),
+    };
+    Ok(entry)
   }
 
   pub fn pin_type(&self) -> args::PinType {
     self.pin_type
+  }
+
+  /// Return the number of remaining PIN authentication attempts.
+  pub fn retry_count(&self) -> u8 {
+    self.retry_count.get()
+  }
+
+  /// Record a failed PIN authentication attempt.
+  pub fn decrement_retry_count(&self) {
+    self
+      .retry_count
+      .set(self.retry_count.get().saturating_sub(1));
   }
 }
 
@@ -84,7 +110,7 @@ impl SecretEntry for PinEntry {
   }
 
   fn description(&self, mode: Mode) -> CowStr {
-    format!(
+    let description = format!(
       "{} for\r{} {}",
       match self.pin_type {
         args::PinType::Admin => match mode {
@@ -100,8 +126,14 @@ impl SecretEntry for PinEntry {
       },
       self.model,
       self.serial,
-    )
-    .into()
+    );
+
+    let retry_count = self.retry_count.get();
+    if mode == Mode::Query && retry_count < MAX_RETRY_COUNT {
+      format!("{description}\rRetry count: {retry_count}").into()
+    } else {
+      description.into()
+    }
   }
 
   fn min_len(&self) -> u8 {
@@ -360,6 +392,18 @@ where
 mod tests {
   use super::*;
 
+  use std::cell::Cell;
+
+  /// Create a PIN entry with the given retry count for testing.
+  fn pin_entry(retry_count: u8) -> PinEntry {
+    PinEntry {
+      pin_type: args::PinType::User,
+      model: nitrokey::Model::Pro,
+      serial: nitrokey::SerialNumber::empty(),
+      retry_count: Cell::new(retry_count),
+    }
+  }
+
   #[test]
   fn parse_pinentry_pin_empty() {
     let response = "OK\n";
@@ -410,5 +454,45 @@ mod tests {
     let expected = format!("Unexpected response: {}", response);
     let error = parse_pinentry_response(response).unwrap_err();
     assert_eq!(error.to_string(), expected)
+  }
+
+  /// Check that the retry count is omitted when all attempts remain.
+  #[test]
+  fn pin_description_without_retry_count() {
+    let entry = pin_entry(MAX_RETRY_COUNT);
+    let description = entry.description(Mode::Query);
+
+    assert!(!description.contains("Retry count"))
+  }
+
+  /// Verify that query descriptions include the remaining retry count.
+  #[test]
+  fn pin_description_with_retry_count() {
+    let entry = pin_entry(2);
+    let description = entry.description(Mode::Query);
+
+    assert!(description.ends_with("\rRetry count: 2"))
+  }
+
+  /// Test that failed attempts update the retry count in later
+  /// descriptions.
+  #[test]
+  fn pin_description_retry_count_updates() {
+    let entry = pin_entry(2);
+
+    entry.decrement_retry_count();
+
+    assert_eq!(entry.retry_count(), 1);
+    assert!(entry.description(Mode::Query).ends_with("\rRetry count: 1"))
+  }
+
+  /// Ensure that repeated failed attempts cannot underflow the retry
+  /// count.
+  #[test]
+  fn retry_count_does_not_underflow() {
+    let entry = pin_entry(0);
+
+    entry.decrement_retry_count();
+    assert_eq!(entry.retry_count(), 0)
   }
 }
