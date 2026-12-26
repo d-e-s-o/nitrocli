@@ -890,7 +890,8 @@ fn prepare_base32_secret(secret: &str) -> anyhow::Result<String> {
   let mut secret = secret.replace(' ', "");
   let () = secret.make_ascii_lowercase();
 
-  base32::decode(base32::Alphabet::Rfc4648Lower { padding: false }, &secret)
+  base32::RFC4648_LOWER_NOPAD
+    .decode(&secret)
     .map(|vec| format_bytes(&vec))
     .context("Failed to parse base32 secret")
 }

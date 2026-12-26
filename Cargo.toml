@@ -42,7 +42,7 @@ incremental = false
 version = "1.0.68"
 
 [dependencies.base32]
-version = "0.5.1"
+version = "1"
 
 [dependencies.clap]
 version = "3.0"
