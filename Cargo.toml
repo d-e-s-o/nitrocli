@@ -92,12 +92,3 @@ version = "1"
 
 [dev-dependencies.tempfile]
 version = "3.1"
-
-[dev-dependencies]
-# A set of unused dependencies that we require to force correct minimum versions
-# of transitive dependencies, for cases where our dependencies have incorrect
-# dependency specifications themselves.
-# error: cannot find macro `log` in this scope
-_log_unused = { package = "log", version = "0.4.4" }
-# error[E0635]: unknown feature `proc_macro_span_shrink`
-_proc_macro2_unused = { package = "proc-macro2", version = "1.0.60" }
