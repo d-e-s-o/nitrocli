@@ -36,9 +36,9 @@ jobs:
         with:
           toolchain: ${{ matrix.rust }}
       - run: sudo apt-get install --yes --no-install-recommends libhidapi-dev
-      - run: cargo build --workspace --bins --tests --verbose
-      - run: cargo build --workspace --bins --tests --verbose --release
-      - run: cargo test --workspace --verbose
+      - run: cargo build --features=clap_complete --workspace --bins --tests --verbose
+      - run: cargo build --features=clap_complete --workspace --bins --tests --verbose --release
+      - run: cargo test --features=clap_complete --workspace --verbose
 
   clippy:
     name: Lint with clippy

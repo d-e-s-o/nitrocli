@@ -1,6 +1,6 @@
 // shell-complete.rs
 
-// Copyright (C) 2020-2022 The Nitrocli Developers
+// Copyright (C) 2020-2026 The Nitrocli Developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::io;
@@ -48,7 +48,7 @@ fn generate_for_shell<W>(command: &str, shell: clap_complete::Shell, output: &mu
 where
   W: io::Write,
 {
-  let mut app = nitrocli::Args::into_app();
+  let mut app = nitrocli::Args::into_app().version(env!("CARGO_PKG_VERSION"));
   clap_complete::generate(shell, &mut app, command, output);
 }
 
@@ -104,7 +104,7 @@ set -e;
 eval '{script}';
 export COMP_WORDS=({words});
 export COMP_CWORD={index};
-_nitrocli;
+_nitrocli nitrocli;
 echo -n ${{COMPREPLY}}
       ",
       index = words.len(),
@@ -142,10 +142,7 @@ echo -n ${{COMPREPLY}}
     }
 
     assert_eq!(complete_bash(vec!["stat"].into_iter()), b"status");
-    assert_eq!(
-      complete_bash(vec!["status", "--ver"].into_iter()),
-      b"--version"
-    );
+    assert_eq!(complete_bash(vec!["--vers"].into_iter()), b"--version");
     assert_eq!(complete_bash(vec!["--version"].into_iter()), b"--version");
     assert_eq!(complete_bash(vec!["--model", "s"].into_iter()), b"storage");
     assert_eq!(
