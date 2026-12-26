@@ -1,6 +1,6 @@
 // arg_util.rs
 
-// Copyright (C) 2019-2024 The Nitrocli Developers
+// Copyright (C) 2019-2026 The Nitrocli Developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 macro_rules! count {
@@ -22,7 +22,7 @@ macro_rules! Command {
     $( $(#[$doc:meta])* $var:ident$(($inner:ty))? => $exec:expr, ) *
   ] ) => {
     $(#[$docs])*
-    #[derive(Debug, PartialEq, clap::StructOpt)]
+    #[derive(Debug, PartialEq, clap::Parser)]
     pub enum $name {
       $(
         $(#[$doc])*
@@ -53,9 +53,13 @@ macro_rules! Command {
 macro_rules! Enum {
   ( $(#[$docs:meta])* $name:ident, [ $( $var:ident => $str:expr, ) *] ) => {
     $(#[$docs])*
-    #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+    #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, clap::ValueEnum)]
     pub enum $name {
       $(
+        // The textual representation doubles as the command line
+        // value, which may differ from the variant name's kebab case
+        // ("6" versus "six-digits", for instance).
+        #[value(name = $str)]
         $var,
       )*
     }

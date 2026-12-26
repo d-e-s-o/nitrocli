@@ -5,7 +5,7 @@
 
 use std::io;
 
-use clap::IntoApp as _;
+use clap::CommandFactory as _;
 use clap::Parser as _;
 
 #[allow(unused)]
@@ -18,7 +18,7 @@ mod nitrocli {
       $( $(#[$doc:meta])* $var:ident$(($inner:ty))? => $exec:expr, ) *
     ] ) => {
       $(#[$docs])*
-      #[derive(Debug, PartialEq, clap::StructOpt)]
+      #[derive(Debug, PartialEq, clap::Parser)]
       pub enum $name {
         $(
           $(#[$doc])*
@@ -34,13 +34,13 @@ mod nitrocli {
 /// Generate a shell completion script for nitrocli.
 ///
 /// The script will be emitted to standard output.
-#[derive(Debug, clap::StructOpt)]
+#[derive(Debug, clap::Parser)]
 struct Args {
   /// The shell for which to generate a completion script for.
-  #[structopt(arg_enum)]
+  #[clap(value_enum)]
   shell: clap_complete::Shell,
   /// The command for which to generate the shell completion script.
-  #[structopt(default_value = "nitrocli")]
+  #[clap(default_value = "nitrocli")]
   command: String,
 }
 
@@ -48,7 +48,7 @@ fn generate_for_shell<W>(command: &str, shell: clap_complete::Shell, output: &mu
 where
   W: io::Write,
 {
-  let mut app = nitrocli::Args::into_app().version(env!("CARGO_PKG_VERSION"));
+  let mut app = nitrocli::Args::command().version(env!("CARGO_PKG_VERSION"));
   clap_complete::generate(shell, &mut app, command, output);
 }
 
@@ -104,7 +104,7 @@ set -e;
 eval '{script}';
 export COMP_WORDS=({words});
 export COMP_CWORD={index};
-_nitrocli nitrocli;
+_nitrocli nitrocli \"${{COMP_WORDS[COMP_CWORD]}}\" \"${{COMP_WORDS[COMP_CWORD-1]}}\";
 echo -n ${{COMPREPLY}}
       ",
       index = words.len(),
