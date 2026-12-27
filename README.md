@@ -148,7 +148,7 @@ them (for various shells). A completion script can be generated via the
 `shell-complete` utility program and then only needs to be sourced to
 make the current shell provide context-sensitive tab completion support.
 ```sh
-$ cargo run --bin=shell-complete bash > nitrocli.bash
+$ cargo run --features clap_complete --bin=shell-complete bash > nitrocli.bash
 $ source nitrocli.bash
 ```
 
