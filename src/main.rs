@@ -57,11 +57,13 @@ mod pinentry;
 mod tests;
 mod tty;
 
+use std::collections::HashSet;
 use std::env;
 use std::error;
 use std::ffi;
 use std::fmt;
 use std::io;
+use std::iter;
 use std::process;
 use std::str;
 
@@ -128,7 +130,20 @@ fn handle_arguments(ctx: &mut Context<'_>, argv: Vec<String>) -> anyhow::Result<
         let path = ctx.path.clone().unwrap_or_default();
         if let Ok(extensions) = commands::discover_extensions(&path) {
           let mut clap = args::Args::command();
+          // Clap adds a `help` subcommand when it builds the command.
+          let mut command_names =
+            iter::once("help")
+              .chain(clap.get_subcommands().flat_map(|command| {
+                iter::once(command.get_name()).chain(command.get_all_aliases())
+              }))
+              .map(str::to_owned)
+              .collect::<HashSet<_>>();
           for name in extensions {
+            // Keep existing commands when extension names collide.
+            let is_new = command_names.insert(name.clone());
+            if !is_new {
+              continue;
+            }
             // Because of clap's brain dead API, we see no other way
             // but to leak the string we created here. That's okay,
             // though, because we exit in a moment anyway.

@@ -337,6 +337,20 @@ fn duplicate_extensions_in_help() -> anyhow::Result<()> {
   Ok(())
 }
 
+/// Verify that extensions conflicting with existing commands are ignored.
+#[test]
+fn extension_command_collisions_are_ignored() -> anyhow::Result<()> {
+  for name in ["status", "help"] {
+    let ext_dir = tempfile::tempdir()?;
+    let _ext = fs::File::create(ext_dir.path().join(format!("nitrocli-{name}")))?;
+    let path = ext_dir.path().as_os_str().to_os_string();
+    let out = Nitrocli::new().path(&path).handle(&["--help"])?;
+    assert!(out.contains("Usage: nitrocli"), "{out}");
+    assert!(!out.contains(&format!("Run the {name} extension")), "{out}");
+  }
+  Ok(())
+}
+
 #[test]
 fn extension_failure() -> anyhow::Result<()> {
   let ext_dir = tempfile::tempdir()?;
