@@ -39,25 +39,25 @@ codegen-units = 1
 incremental = false
 
 [dependencies.anyhow]
-version = "1.0.68"
+version = "1"
 
 [dependencies.base32]
 version = "1"
 
 [dependencies.clap]
-version = "4.0"
+version = "4"
 default-features = false
 features = ["derive", "error-context", "help", "std", "string", "unicode", "usage"]
 
 [dependencies.clap_complete]
-version = "4.0"
+version = "4"
 optional = true
 
 [dependencies.directories]
 version = "6"
 
 [dependencies.envy]
-version = "0.4.2"
+version = "0.4"
 
 [dependencies.libc]
 version = "0.2"
@@ -66,17 +66,17 @@ version = "0.2"
 version = "0.1"
 
 [dependencies.nitrokey]
-version = "0.9.0"
+version = "0.9"
 
 [dependencies.progressing]
-version = "3.0.2"
+version = "3"
 
 [dependencies.serde]
-version = "1.0.156"
+version = "1"
 features = ["derive"]
 
 [dependencies.termion]
-version = "1.5.5"
+version = "1.5"
 
 [dependencies.toml]
 version = "1"
