@@ -1,14 +1,13 @@
-Unreleased
-----------
+0.4.2
+-----
 - Introduced `otp-cache` core extension
 - Included `git` tag/revision in `-V`/`--version` output
 - Automatically set `GPG_TTY` environment variable when running
   `gpg-connect-agent` unless it is already set
 - Added remaining retry count to PIN entry dialog
-- Fixed endless loop when a Nitrokey FIDO2 device is present
 - Added community maintained Nix flake to the repository
 - Adjusted program to use Rust Edition 2021
-- Updated minimum supported Rust version to `1.74.0`
+- Removed minimum supported Rust version enforcement
 - Updated argument handling to use `clap` `4`
 - Bumped `base32` dependency to `1`
 - Bumped `directories` dependency to `6`
