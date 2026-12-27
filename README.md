@@ -21,6 +21,7 @@ The following commands are currently supported:
 - encrypted: Work with the Nitrokey Storage's encrypted volume.
   - open: Open the encrypted volume. The user PIN needs to be entered.
   - close: Close the encrypted volume.
+- fill: Fill the SD card with random data.
 - hidden: Work with the Nitrokey Storage's hidden volume.
   - create: Create a hidden volume.
   - open: Open a hidden volume with a password.
@@ -36,9 +37,11 @@ The following commands are currently supported:
   - unblock: Unblock and reset the user PIN.
 - pws: Access the password safe (PWS).
   - get: Query the data on a PWS slot.
-  - set: Set the data on a PWS slot.
+  - add: Add data to a new PWS slot.
+  - update: Update the data on an existing PWS slot.
   - status: List all PWS slots.
   - clear: Delete a PWS slot.
+- reset: Perform a factory reset or build a new AES key.
 - unencrypted: Work with the Nitrokey Storage's unencrypted volume.
   - set: Change the read-write mode of the unencrypted volume.
 
@@ -51,7 +54,7 @@ parameter (note that some commands are organized through subcommands,
 which are required as well), e.g.:
 ```sh
 # Open the nitrokey's encrypted volume.
-$ nitrocli storage open
+$ nitrocli encrypted open
 
 $ nitrocli status
 Status:
@@ -71,7 +74,7 @@ Status:
       hidden:          inactive
 
 # Close it again.
-$ nitrocli storage close
+$ nitrocli encrypted close
 ```
 
 More examples, a more detailed explanation of the purpose, the potential

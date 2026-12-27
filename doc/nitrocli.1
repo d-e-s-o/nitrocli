@@ -1,4 +1,4 @@
-.TH NITROCLI 1 2025-11-30
+.TH NITROCLI 1 2026-12-26
 .SH NAME
 nitrocli \- access Nitrokey devices
 .SH SYNOPSIS
@@ -443,6 +443,9 @@ for the \fBuser\fR type.
 .TP
 .B NITROCLI_PASSWORD
 A password used by commands that require one (e.g., \fBhidden open\fR).
+.P
+Additionally, if \fBGPG_TTY\fR is not already set and the current TTY can be
+determined, \fBnitrocli\fR sets it before invoking \fBgpg-connect-agent\fR(1).
 
 .SH EXTENSIONS
 \fBnitrocli\fR supports user-provided extensions that are executable files whose
