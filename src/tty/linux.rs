@@ -1,6 +1,6 @@
 // linux.rs
 
-// Copyright (C) 2022-2024 The Nitrocli Developers
+// Copyright (C) 2022-2026 The Nitrocli Developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::fmt;
@@ -124,7 +124,25 @@ pub(crate) fn retrieve_tty() -> anyhow::Result<path::PathBuf> {
 mod tests {
   use super::*;
 
+  use std::os::unix::process::CommandExt as _;
   use std::process;
+  use std::process::Child;
+
+  /// A child process whose process group is terminated on drop.
+  struct ChildGuard(Child);
+
+  impl Drop for ChildGuard {
+    fn drop(&mut self) {
+      let pgid = -(self.0.id() as i32);
+      // SAFETY: `process_group(0)` makes the child a process-group leader,
+      // and the helper script does not create another process group.
+      let kill_rc = unsafe { libc::kill(pgid, libc::SIGKILL) };
+      if kill_rc != 0 {
+        let _kill_result = self.0.kill();
+      }
+      let _wait_result = self.0.wait();
+    }
+  }
 
   /// Check that we can retrieve the path to the TTY used for stdin.
   #[test]
@@ -157,9 +175,8 @@ mod tests {
       return;
     }
 
-    #[allow(clippy::zombie_processes)]
     fn test(stdin: process::Stdio, redirection: &str) {
-      let mut child = process::Command::new("sh")
+      let child = process::Command::new("sh")
         .stdin(stdin)
         // We need to read a line from stdout in order to find out the
         // (recursive) child's PID.
@@ -169,11 +186,14 @@ mod tests {
         // executed manually, though. That's unsupported.
         .arg("src/tty/tty.sh")
         .arg(redirection)
+        // Put all recursive children in a separate process group.
+        .process_group(0)
         .spawn()
         .unwrap();
 
+      let mut child = ChildGuard(child);
       let mut line = String::new();
-      let mut stdout = io::BufReader::new(child.stdout.as_mut().unwrap());
+      let mut stdout = io::BufReader::new(child.0.stdout.as_mut().unwrap());
       let _ = stdout.read_line(&mut line).unwrap();
       let pid = u32::from_str(line.trim()).unwrap();
 
@@ -185,13 +205,6 @@ mod tests {
         .read(true)
         .open(tty)
         .unwrap();
-
-      // Clean up the child. Note that we could end up leaking the
-      // processes earlier if any of the unwraps above fails. We made
-      // the child terminate on its own after a while, though, instead
-      // of increasing test complexity and decreasing debuggability by
-      // handling all unwraps gracefully.
-      let () = child.kill().unwrap();
     }
 
     test(process::Stdio::null(), "pipe");

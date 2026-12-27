@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# Copyright (C) 2022 The Nitrocli Developers
+# Copyright (C) 2022-2026 The Nitrocli Developers
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # We support testing both /dev/null and pipe redirection of stdin and
@@ -16,10 +16,11 @@ if [ $instance -ge 5 ]; then
 else
   # Invoke the script recursively, doing an actual fork and not just an
   # exec in order to spawn a new process. Also redirect stdin to
-  # simulate it not referring to a TTY directly.
+  # simulate it not referring to a TTY directly. Feed the pipe from
+  # /dev/null so that cat does not consume the caller's stdin.
   if [ $stdin != "pipe" ]; then
     sh $0 $stdin $((instance + 1)) < /dev/null
   else
-    cat | sh $0 $stdin $((instance + 1))
+    cat /dev/null | sh $0 $stdin $((instance + 1))
   fi
 fi
