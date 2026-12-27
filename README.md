@@ -225,7 +225,7 @@ the full text of the license.
 [nitrokey-pro]: https://shop.nitrokey.com/shop/product/nitrokey-pro-2-3
 [nitrokey-storage]: https://shop.nitrokey.com/shop/product/nitrokey-storage-2-56
 [librem-key]: https://puri.sm/products/librem-key/
-[nitrocli-arch]: https://archlinux.org/packages/community/x86_64/nitrocli/
+[nitrocli-arch]: https://archlinux.org/packages/extra/x86_64/nitrocli/
 [nitrocli-cratesio]: https://crates.io/crates/nitrocli
 [nitrocli-debian]: https://packages.debian.org/stable/nitrocli
 [nitrocli-gentoo]: https://packages.gentoo.org/packages/app-crypt/nitrocli
