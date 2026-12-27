@@ -1,6 +1,6 @@
 // extensions.rs
 
-// Copyright (C) 2020-2024 The Nitrocli Developers
+// Copyright (C) 2020-2026 The Nitrocli Developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::env;
@@ -24,6 +24,7 @@ fn extension_discovery() -> anyhow::Result<()> {
     let ext1_path = dir1.path().join("nitrocli-ext1");
     let ext2_path = dir1.path().join("nitrocli-ext2");
     let ext3_path = dir2.path().join("nitrocli-super-1337-extensions111one");
+    let _ext1_duplicate = fs::File::create(dir2.path().join("nitrocli-ext1"))?;
     let _ext1 = fs::File::create(ext1_path)?;
     let _ext2 = fs::File::create(ext2_path)?;
     let _ext3 = fs::File::create(ext3_path)?;

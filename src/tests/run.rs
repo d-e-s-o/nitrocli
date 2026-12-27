@@ -6,6 +6,7 @@
 use std::collections;
 use std::convert::TryFrom as _;
 use std::convert::TryInto as _;
+use std::env;
 use std::fs;
 use std::io::Write;
 use std::ops;
@@ -315,6 +316,24 @@ print("success")
   // And, of course, that we can invoke it.
   let out = Nitrocli::new().path(&path).handle(&["ext"])?;
   assert_eq!(out, "success\n");
+  Ok(())
+}
+
+/// Make sure that repeated extension names in `PATH` do not break help
+/// output.
+#[test]
+fn duplicate_extensions_in_help() -> anyhow::Result<()> {
+  let dir1 = tempfile::tempdir()?;
+  let dir2 = tempfile::tempdir()?;
+  let _ext1 = fs::File::create(dir1.path().join("nitrocli-ext"))?;
+  let _ext2 = fs::File::create(dir2.path().join("nitrocli-ext"))?;
+  let path = env::join_paths([dir1.path(), dir2.path()].iter())?;
+
+  let out = Nitrocli::new().path(&path).handle(&["--help"])?;
+  assert_eq!(out.matches("Run the ext extension").count(), 1, "{out}");
+
+  let out = Nitrocli::new().path(&path).handle(&["status", "--help"])?;
+  assert!(out.contains("Usage: nitrocli status"), "{out}");
   Ok(())
 }
 

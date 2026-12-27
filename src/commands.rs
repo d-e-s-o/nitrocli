@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::borrow;
+use std::collections::HashSet;
 use std::convert::TryFrom as _;
 use std::env;
 use std::ffi;
@@ -1262,11 +1263,14 @@ pub fn pws_status(ctx: &mut Context<'_>, all: bool) -> anyhow::Result<()> {
 
 /// Find and list all available extensions.
 ///
+/// Each extension name is returned once, in the order it is first discovered.
+///
 /// The logic used in this function should use the same criteria as
 /// `resolve_extension`.
 pub(crate) fn discover_extensions(path_var: &ffi::OsStr) -> anyhow::Result<Vec<String>> {
   let dirs = env::split_paths(path_var);
   let mut commands = Vec::new();
+  let mut seen_names = HashSet::new();
 
   for dir in dirs {
     match fs::read_dir(&dir) {
@@ -1280,7 +1284,10 @@ pub(crate) fn discover_extensions(path_var: &ffi::OsStr) -> anyhow::Result<Vec<S
             if file.starts_with(NITROCLI_EXT_PREFIX) {
               let mut file = file.into_owned();
               file.replace_range(..NITROCLI_EXT_PREFIX.len(), "");
-              commands.push(file);
+              let is_new = seen_names.insert(file.clone());
+              if is_new {
+                commands.push(file);
+              }
             }
           }
         }
