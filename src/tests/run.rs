@@ -89,23 +89,23 @@ fn help_options() {
 }
 
 #[test]
-#[ignore]
 fn version_option() {
-  // clap sends the version output directly to stdout: https://github.com/clap-rs/clap/issues/1390
-  // Therefore we ignore this test for the time being.
-
   fn test(re: &regex::Regex, opt: &'static str) {
     let (rc, out, err) = Nitrocli::new().run(&[opt]);
 
     assert_eq!(rc, 0);
     assert_eq!(err, b"", "{}", String::from_utf8_lossy(&err));
 
-    let s = String::from_utf8_lossy(&out).into_owned();
+    let s = String::from_utf8_lossy(&out);
+    let s = s.trim_end();
     let _ = re;
-    assert!(re.is_match(&s), "{}", s);
+    assert!(re.is_match(s), "{}", s);
   }
 
-  let re = regex::Regex::new(r"^nitrocli \d+.\d+.\d+(-[^-]+)* using libnitrokey .*\n$").unwrap();
+  let re = regex::Regex::new(
+    r"^nitrocli \d+.\d+.\d+(-[^-]+)*( \(built from [^)]+\))? using (libnitrokey .*|an undetectable libnitrokey version)$",
+  )
+  .unwrap();
 
   test(&re, "--version");
   test(&re, "-V");
