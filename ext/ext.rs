@@ -5,6 +5,7 @@
 
 use std::env;
 use std::ffi;
+use std::io::Write as _;
 use std::path;
 use std::process;
 
@@ -154,5 +155,26 @@ impl Nitrocli {
     let mut child = self.cmd.spawn().context("Failed to invoke nitrocli")?;
     child.wait().context("Failed to wait on nitrocli")?;
     Ok(())
+  }
+
+  /// Invoke `nitrocli`, writing `input` to its standard input and returning
+  /// the exit status of the child process.
+  ///
+  /// Callers should inspect the returned status themselves.
+  #[allow(dead_code)]
+  pub fn spawn_with_input(&mut self, input: &[u8]) -> anyhow::Result<process::ExitStatus> {
+    let mut child = self
+      .cmd
+      .stdin(process::Stdio::piped())
+      .spawn()
+      .context("Failed to invoke nitrocli")?;
+    let write_result = child.stdin.take().map(|mut stdin| stdin.write_all(input));
+    let status = child.wait().context("Failed to wait on nitrocli")?;
+    if status.success() {
+      if let Some(result) = write_result {
+        result.context("Failed to write to nitrocli")?;
+      }
+    }
+    Ok(status)
   }
 }
