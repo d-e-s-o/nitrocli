@@ -31,6 +31,8 @@ The following commands are currently supported:
   - set: Set an OTP slot.
   - status: List all OTP slots.
   - clear: Delete an OTP slot.
+- otp-add-url: Add an OTP slot from an `otpauth://` URI (provided by the
+  bundled `nitrocli-otp-add-url` extension).
 - pin: Manage the Nitrokey's PINs.
   - clear: Remove the user and admin PIN from gpg-agent's cache.
   - set: Change the admin or the user PIN.

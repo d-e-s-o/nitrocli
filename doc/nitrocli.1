@@ -222,6 +222,34 @@ Possible values are \fBhotp\fR for the HOTP algorithm according to RFC 4226 and
 \fBnitrocli otp status \fR[\fB\-a\fR|\fB\-\-all\fR]
 List all OTP slots.
 If \fB\-\-all\fR is not set, empty slots are ignored.
+.P
+The bundled \fBnitrocli\-otp\-add\-url\fR extension adds an OTP slot from an
+\fBotpauth://\fR URI, as used by Google Authenticator and other applications:
+.P
+\fBnitrocli otp-add-url \fIuri \fR[\fB\-\-slot \fIslot\fR] [\fB\-\-name \fIname\fR]
+.P
+\fIuri\fR must use the \fBotpauth\fR scheme and the \fBtotp\fR or \fBhotp\fR
+type. Its label and all query parameters are percent-decoded.
+The \fBsecret\fR parameter is required and must be a base32 encoded secret
+(padding is optional and whitespace is ignored).
+Only the SHA1 algorithm is supported and must be omitted or set to \fBSHA1\fR.
+The \fBdigits\fR parameter defaults to 6 and only 6 and 8 are supported.
+For TOTP URIs, \fBperiod\fR sets the time window in seconds (default: 30).
+For HOTP URIs, \fBcounter\fR is required.
+Unsupported parameter values, unknown or duplicate parameters, and
+\fBcounter\fR for TOTP or \fBperiod\fR for HOTP URIs are rejected.
+The issuer is read from the \fBissuer\fR parameter or the label prefix.
+.P
+\fIslot\fR is the number of the OTP slot to configure (default: 0).
+TOTP slots range from 0 to 14, HOTP slots from 0 to 2.
+.P
+\fIname\fR is the name of the slot. It may not be empty and must not exceed 15
+bytes. If it is not set, the issuer from the URI is used, falling back to the
+label or account name.
+.P
+The command invokes \fBnitrocli otp set\fR internally. Therefore it requires
+the admin PIN in the same way, and the secret is passed to it via standard
+input.
 
 .SS Configuration
 Nitrokey devices have four configuration settings:  the Num Lock, Caps Lock and
@@ -522,6 +550,10 @@ Configure a one-time password slot with a base32 secret representation:
     $ \fBnitrocli otp set 0 test\-rfc4226 gezdgnbvgy3tqojqgezdgnbvgy3tqojq \-\-algorithm hotp\fR
     $ \fBnitrocli otp set 1 test\-foobar mzxw6ytboi====== \-\-algorithm hotp\fR
     $ \fBnitrocli otp set 0 test\-rfc6238 gezdgnbvgy3tqojqgezdgnbvgy3tqojq \-\-algorithm totp \-\-digits 8\fR
+.P
+Configure a one-time password slot from an OTP URI:
+    $ \fBnitrocli otp-add-url 'otpauth://totp/Example:alice@google.com?secret=JBSWY3DPEHPK3PXP'\fR
+    $ \fBnitrocli otp-add-url 'otpauth://hotp/Example:alice@google.com?secret=JBSWY3DPEHPK3PXP&counter=0' \-\-slot 1 \-\-name rfc4226\fR
 .P
 Generate a one-time password:
     $ \fBnitrocli otp get 0 \-\-algorithm hotp\fR

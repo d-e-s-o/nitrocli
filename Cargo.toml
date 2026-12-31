@@ -29,6 +29,10 @@ required-features = ["clap_complete"]
 name = "nitrocli-otp-cache"
 path = "ext/otp_cache.rs"
 
+[[bin]]
+name = "nitrocli-otp-add-url"
+path = "ext/otp_add_url.rs"
+
 [build-dependencies]
 grev = "0.2"
 
